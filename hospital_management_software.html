@@ -1,0 +1,441 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+:root {
+  --sidebar-w: 200px;
+  --header-h: 52px;
+}
+.app { display: flex; height: 100vh; min-height: 600px; background: var(--color-background-tertiary); font-size: 14px; color: var(--color-text-primary); }
+.sidebar { width: var(--sidebar-w); background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; flex-shrink: 0; }
+.logo { padding: 14px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
+.logo-icon { width: 28px; height: 28px; background: #1D9E75; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 16px; height: 16px; fill: white; }
+.logo-text { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.logo-sub { font-size: 10px; color: var(--color-text-secondary); }
+nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+.nav-section { padding: 8px 12px 4px; font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; border-radius: 6px; margin: 1px 6px; color: var(--color-text-secondary); font-size: 13px; transition: background 0.15s; }
+.nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.nav-item.active { background: #E1F5EE; color: #0F6E56; font-weight: 500; }
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.badge { margin-left: auto; background: #E24B4A; color: white; font-size: 10px; padding: 1px 5px; border-radius: 10px; font-weight: 500; }
+.badge.warn { background: #EF9F27; }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { height: var(--header-h); background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; padding: 0 20px; gap: 12px; }
+.topbar-title { font-size: 15px; font-weight: 500; flex: 1; }
+.topbar-search { display: flex; align-items: center; gap: 6px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 5px 10px; width: 200px; }
+.topbar-search input { background: none; border: none; outline: none; font-size: 13px; color: var(--color-text-primary); width: 100%; }
+.topbar-search svg { width: 13px; height: 13px; color: var(--color-text-tertiary); flex-shrink: 0; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: #9FE1CB; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #085041; cursor: pointer; }
+.content { flex: 1; overflow-y: auto; padding: 20px; }
+.page { display: none; }
+.page.active { display: block; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+.stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.stat-val { font-size: 22px; font-weight: 500; line-height: 1; }
+.stat-change { font-size: 11px; margin-top: 4px; }
+.stat-change.up { color: #1D9E75; }
+.stat-change.dn { color: #E24B4A; }
+.row2 { display: grid; grid-template-columns: 1fr 320px; gap: 14px; margin-bottom: 14px; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-title { font-size: 13px; font-weight: 500; }
+.btn-sm { font-size: 11px; padding: 4px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; background: none; cursor: pointer; color: var(--color-text-secondary); }
+.btn-sm:hover { background: var(--color-background-secondary); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+td { padding: 9px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--color-background-secondary); }
+.status { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+.status.admitted { background: #E1F5EE; color: #085041; }
+.status.discharged { background: #F1EFE8; color: #444441; }
+.status.critical { background: #FCEBEB; color: #791F1F; }
+.status.scheduled { background: #E6F1FB; color: #0C447C; }
+.status.completed { background: #EAF3DE; color: #27500A; }
+.status.pending { background: #FAEEDA; color: #633806; }
+.appt-list { display: flex; flex-direction: column; gap: 8px; }
+.appt-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary); }
+.appt-time { font-size: 12px; font-weight: 500; min-width: 44px; color: var(--color-text-secondary); }
+.appt-info { flex: 1; }
+.appt-name { font-size: 13px; font-weight: 500; }
+.appt-detail { font-size: 11px; color: var(--color-text-secondary); }
+.appt-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-teal { background: #1D9E75; }
+.dot-blue { background: #378ADD; }
+.dot-amber { background: #EF9F27; }
+.dot-red { background: #E24B4A; }
+.chart-bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 100px; padding-top: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { width: 100%; background: #9FE1CB; border-radius: 3px 3px 0 0; transition: background 0.2s; }
+.bar:hover { background: #1D9E75; }
+.bar-label { font-size: 10px; color: var(--color-text-secondary); }
+.patient-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+input, select, textarea { padding: 7px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 6px; font-size: 13px; background: var(--color-background-primary); color: var(--color-text-primary); outline: none; font-family: var(--font-sans); }
+input:focus, select:focus, textarea:focus { border-color: #1D9E75; box-shadow: 0 0 0 2px rgba(29,158,117,0.15); }
+textarea { resize: vertical; min-height: 70px; }
+.btn-primary { background: #1D9E75; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; font-weight: 500; }
+.btn-primary:hover { background: #0F6E56; }
+.doc-card { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+.doc-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.doc-info { flex: 1; }
+.doc-name { font-size: 13px; font-weight: 500; }
+.doc-dept { font-size: 11px; color: var(--color-text-secondary); }
+.doc-avail { font-size: 11px; }
+.doc-avail.avail { color: #1D9E75; }
+.doc-avail.busy { color: #E24B4A; }
+.inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.inv-item { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 8px; padding: 12px; }
+.inv-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.inv-qty { font-size: 20px; font-weight: 500; line-height: 1; }
+.inv-unit { font-size: 11px; color: var(--color-text-secondary); }
+.inv-status { font-size: 11px; margin-top: 6px; }
+.prog-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 2px; }
+.bill-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+.bill-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-weight: 500; font-size: 15px; }
+</style>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v4h4a1 1 0 0 1 0 2H9v4a1 1 0 0 1-2 0V8H3a1 1 0 0 1 0-2h4V2a1 1 0 0 1 1-1z"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">MediCore HMS</div>
+        <div class="logo-sub">Hospital Management</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('patients',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6"/></svg>
+        Patients
+        <span class="badge">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('appointments',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" stroke-width="1.2"/></svg>
+        Appointments
+        <span class="badge warn">5</span>
+      </div>
+      <div class="nav-section">Clinical</div>
+      <div class="nav-item" onclick="showPage('doctors',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="4" r="2.5"/><path d="M4 14c0-2.21 1.79-4 4-4s4 1.79 4 4"/><path d="M11 9v3m-1.5-1.5h3" stroke="currentColor" stroke-width="1.2"/></svg>
+        Doctors
+      </div>
+      <div class="nav-item" onclick="showPage('inventory',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="5" width="14" height="9" rx="1.5"/><path d="M5 5V4a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        Inventory
+      </div>
+      <div class="nav-section">Finance</div>
+      <div class="nav-item" onclick="showPage('billing',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 8h8M4 11h5" stroke="currentColor" stroke-width="1.2"/></svg>
+        Billing
+      </div>
+      <div class="nav-item" onclick="showPage('addpatient',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="7" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 15c0-2.76 2.24-5 5-5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M11 10v4m-2-2h4" stroke="currentColor" stroke-width="1.5"/></svg>
+        Add Patient
+      </div>
+    </nav>
+    <div style="padding: 12px; border-top: 0.5px solid var(--color-border-tertiary);">
+      <div class="doc-card" style="margin: 0; padding: 8px;">
+        <div class="doc-avatar" style="background: #E1F5EE; color: #085041; width: 30px; height: 30px; font-size: 11px;">AD</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 500;">Admin</div>
+          <div style="font-size: 10px; color: var(--color-text-secondary);">Super Admin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4"/><path d="M10 10l3 3"/></svg>
+        <input type="text" placeholder="Search patients, doctors...">
+      </div>
+      <div style="font-size: 12px; color: var(--color-text-secondary);">Sat, 18 Apr 2026</div>
+      <div class="avatar">DR</div>
+    </div>
+
+    <div class="content">
+
+      <!-- Dashboard -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-val" style="color: #1D9E75;">1,284</div>
+            <div class="stat-change up">↑ 12 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Admitted Today</div>
+            <div class="stat-val" style="color: #378ADD;">47</div>
+            <div class="stat-change up">↑ 3 from yesterday</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Available Beds</div>
+            <div class="stat-val" style="color: #EF9F27;">38</div>
+            <div class="stat-change dn">↓ 5 from yesterday</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revenue (Apr)</div>
+            <div class="stat-val" style="color: #533AB7;">₹8.4L</div>
+            <div class="stat-change up">↑ 9% vs last month</div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Patients</div>
+              <button class="btn-sm" onclick="showPage('patients', document.querySelector('[onclick*=patients]'))">View all</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Patient</th><th>Age</th><th>Ward</th><th>Doctor</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Riya Sharma</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">P-1042</span></td><td>34</td><td>Cardiology</td><td>Dr. Mehta</td><td><span class="status admitted">Admitted</span></td></tr>
+                  <tr><td><strong>Arjun Verma</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">P-1043</span></td><td>57</td><td>Ortho</td><td>Dr. Singh</td><td><span class="status critical">Critical</span></td></tr>
+                  <tr><td><strong>Pooja Gupta</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">P-1044</span></td><td>28</td><td>Maternity</td><td>Dr. Rao</td><td><span class="status admitted">Admitted</span></td></tr>
+                  <tr><td><strong>Suresh Patel</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">P-1045</span></td><td>62</td><td>General</td><td>Dr. Khan</td><td><span class="status discharged">Discharged</span></td></tr>
+                  <tr><td><strong>Anita Joshi</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">P-1046</span></td><td>41</td><td>Neuro</td><td>Dr. Mehta</td><td><span class="status admitted">Admitted</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Today's Appointments</div>
+              <span style="font-size:11px;color:var(--color-text-secondary)">18 Apr</span>
+            </div>
+            <div class="appt-list">
+              <div class="appt-item"><div class="appt-dot dot-teal"></div><div class="appt-time">09:00</div><div class="appt-info"><div class="appt-name">Ramesh Kumar</div><div class="appt-detail">Dr. Singh · Cardiology</div></div></div>
+              <div class="appt-item"><div class="appt-dot dot-blue"></div><div class="appt-time">10:30</div><div class="appt-info"><div class="appt-name">Meena Agarwal</div><div class="appt-detail">Dr. Rao · Gynecology</div></div></div>
+              <div class="appt-item"><div class="appt-dot dot-amber"></div><div class="appt-time">11:45</div><div class="appt-info"><div class="appt-name">Vikram Nair</div><div class="appt-detail">Dr. Khan · General</div></div></div>
+              <div class="appt-item"><div class="appt-dot dot-red"></div><div class="appt-time">14:00</div><div class="appt-info"><div class="appt-name">Deepa Reddy</div><div class="appt-detail">Dr. Mehta · Neurology</div></div></div>
+              <div class="appt-item"><div class="appt-dot dot-teal"></div><div class="appt-time">15:30</div><div class="appt-info"><div class="appt-name">Ajay Mishra</div><div class="appt-detail">Dr. Singh · Ortho</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Monthly Admissions</div>
+          </div>
+          <div class="chart-bar-wrap">
+            <div class="bar-col"><div class="bar" style="height:55%"></div><div class="bar-label">Nov</div></div>
+            <div class="bar-col"><div class="bar" style="height:62%"></div><div class="bar-label">Dec</div></div>
+            <div class="bar-col"><div class="bar" style="height:48%"></div><div class="bar-label">Jan</div></div>
+            <div class="bar-col"><div class="bar" style="height:70%"></div><div class="bar-label">Feb</div></div>
+            <div class="bar-col"><div class="bar" style="height:58%"></div><div class="bar-label">Mar</div></div>
+            <div class="bar-col"><div class="bar" style="height:85%"></div><div class="bar-label">Apr</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patients -->
+      <div class="page" id="page-patients">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">All Patients</div>
+            <button class="btn-sm" onclick="showPage('addpatient', document.querySelector('[onclick*=addpatient]'))">+ Add Patient</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Age/Gender</th><th>Ward</th><th>Doctor</th><th>Admitted</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="color:var(--color-text-secondary)">P-1042</td><td><strong>Riya Sharma</strong></td><td>34 / F</td><td>Cardiology</td><td>Dr. Mehta</td><td>15 Apr</td><td><span class="status admitted">Admitted</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">P-1043</td><td><strong>Arjun Verma</strong></td><td>57 / M</td><td>Ortho</td><td>Dr. Singh</td><td>16 Apr</td><td><span class="status critical">Critical</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">P-1044</td><td><strong>Pooja Gupta</strong></td><td>28 / F</td><td>Maternity</td><td>Dr. Rao</td><td>17 Apr</td><td><span class="status admitted">Admitted</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">P-1045</td><td><strong>Suresh Patel</strong></td><td>62 / M</td><td>General</td><td>Dr. Khan</td><td>10 Apr</td><td><span class="status discharged">Discharged</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">P-1046</td><td><strong>Anita Joshi</strong></td><td>41 / F</td><td>Neuro</td><td>Dr. Mehta</td><td>18 Apr</td><td><span class="status admitted">Admitted</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">P-1041</td><td><strong>Rahul Saxena</strong></td><td>29 / M</td><td>General</td><td>Dr. Khan</td><td>12 Apr</td><td><span class="status discharged">Discharged</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments -->
+      <div class="page" id="page-appointments">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Appointments</div>
+            <button class="btn-sm">+ New Appointment</button>
+          </div>
+          <table>
+            <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>09:00</td><td>Ramesh Kumar</td><td>Dr. Singh</td><td>Cardiology</td><td>Consultation</td><td><span class="status completed">Completed</span></td></tr>
+              <tr><td>10:30</td><td>Meena Agarwal</td><td>Dr. Rao</td><td>Gynecology</td><td>Follow-up</td><td><span class="status completed">Completed</span></td></tr>
+              <tr><td>11:45</td><td>Vikram Nair</td><td>Dr. Khan</td><td>General</td><td>Consultation</td><td><span class="status scheduled">Scheduled</span></td></tr>
+              <tr><td>14:00</td><td>Deepa Reddy</td><td>Dr. Mehta</td><td>Neurology</td><td>Check-up</td><td><span class="status scheduled">Scheduled</span></td></tr>
+              <tr><td>15:30</td><td>Ajay Mishra</td><td>Dr. Singh</td><td>Orthopaedics</td><td>Follow-up</td><td><span class="status pending">Pending</span></td></tr>
+              <tr><td>16:15</td><td>Kavita Sharma</td><td>Dr. Rao</td><td>Gynecology</td><td>Consultation</td><td><span class="status pending">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Doctors -->
+      <div class="page" id="page-doctors">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="card">
+            <div class="doc-card" style="margin: 0 0 10px;">
+              <div class="doc-avatar" style="background:#E6F1FB;color:#0C447C;">RM</div>
+              <div class="doc-info"><div class="doc-name">Dr. Rajesh Mehta</div><div class="doc-dept">Neurology & Cardiology</div></div>
+              <div class="doc-avail avail">● Available</div>
+            </div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Patients today: 8 · Experience: 14 yrs</div>
+          </div>
+          <div class="card">
+            <div class="doc-card" style="margin: 0 0 10px;">
+              <div class="doc-avatar" style="background:#E1F5EE;color:#085041;">PS</div>
+              <div class="doc-info"><div class="doc-name">Dr. Priya Singh</div><div class="doc-dept">Cardiology & Orthopaedics</div></div>
+              <div class="doc-avail busy">● In Surgery</div>
+            </div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Patients today: 6 · Experience: 10 yrs</div>
+          </div>
+          <div class="card">
+            <div class="doc-card" style="margin: 0 0 10px;">
+              <div class="doc-avatar" style="background:#FAEEDA;color:#633806;">SR</div>
+              <div class="doc-info"><div class="doc-name">Dr. Sunita Rao</div><div class="doc-dept">Gynaecology & Maternity</div></div>
+              <div class="doc-avail avail">● Available</div>
+            </div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Patients today: 5 · Experience: 12 yrs</div>
+          </div>
+          <div class="card">
+            <div class="doc-card" style="margin: 0 0 10px;">
+              <div class="doc-avatar" style="background:#FCEBEB;color:#791F1F;">AK</div>
+              <div class="doc-info"><div class="doc-name">Dr. Aamir Khan</div><div class="doc-dept">General Medicine</div></div>
+              <div class="doc-avail avail">● Available</div>
+            </div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Patients today: 11 · Experience: 8 yrs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div class="page" id="page-inventory">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><div class="card-title">Medicine & Supply Inventory</div><button class="btn-sm">+ Add Item</button></div>
+          <div class="inv-grid">
+            <div class="inv-item">
+              <div class="inv-name">Paracetamol 500mg</div>
+              <div><span class="inv-qty">2,400</span> <span class="inv-unit">tablets</span></div>
+              <div class="inv-status" style="color:#1D9E75;">Well stocked</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:80%;background:#1D9E75;"></div></div>
+            </div>
+            <div class="inv-item">
+              <div class="inv-name">Amoxicillin 250mg</div>
+              <div><span class="inv-qty">320</span> <span class="inv-unit">capsules</span></div>
+              <div class="inv-status" style="color:#EF9F27;">Running low</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:32%;background:#EF9F27;"></div></div>
+            </div>
+            <div class="inv-item">
+              <div class="inv-name">Surgical Gloves</div>
+              <div><span class="inv-qty">48</span> <span class="inv-unit">boxes</span></div>
+              <div class="inv-status" style="color:#E24B4A;">Critical — reorder</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:12%;background:#E24B4A;"></div></div>
+            </div>
+            <div class="inv-item">
+              <div class="inv-name">IV Saline 500ml</div>
+              <div><span class="inv-qty">180</span> <span class="inv-unit">bags</span></div>
+              <div class="inv-status" style="color:#EF9F27;">Running low</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:36%;background:#EF9F27;"></div></div>
+            </div>
+            <div class="inv-item">
+              <div class="inv-name">Syringes 5ml</div>
+              <div><span class="inv-qty">1,100</span> <span class="inv-unit">units</span></div>
+              <div class="inv-status" style="color:#1D9E75;">Well stocked</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:72%;background:#1D9E75;"></div></div>
+            </div>
+            <div class="inv-item">
+              <div class="inv-name">Bandages</div>
+              <div><span class="inv-qty">640</span> <span class="inv-unit">rolls</span></div>
+              <div class="inv-status" style="color:#1D9E75;">Well stocked</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:64%;background:#1D9E75;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing -->
+      <div class="page" id="page-billing">
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:14px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Bills</div></div>
+            <table>
+              <thead><tr><th>Bill ID</th><th>Patient</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td style="color:var(--color-text-secondary)">B-2241</td><td>Riya Sharma</td><td>15 Apr</td><td>₹18,500</td><td><span class="status pending">Pending</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">B-2240</td><td>Suresh Patel</td><td>12 Apr</td><td>₹42,000</td><td><span class="status completed">Paid</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">B-2239</td><td>Rahul Saxena</td><td>11 Apr</td><td>₹8,200</td><td><span class="status completed">Paid</span></td></tr>
+                <tr><td style="color:var(--color-text-secondary)">B-2238</td><td>Anita Joshi</td><td>18 Apr</td><td>₹23,750</td><td><span class="status pending">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Bill Preview — Riya Sharma</div></div>
+            <div class="bill-row"><span>Room charges (3 days)</span><span>₹9,000</span></div>
+            <div class="bill-row"><span>Doctor consultation</span><span>₹2,500</span></div>
+            <div class="bill-row"><span>Lab tests</span><span>₹4,200</span></div>
+            <div class="bill-row"><span>Medicines</span><span>₹1,800</span></div>
+            <div class="bill-row"><span>Nursing charges</span><span>₹1,000</span></div>
+            <div class="bill-total"><span>Total</span><span style="color:#1D9E75;">₹18,500</span></div>
+            <button class="btn-primary" style="width:100%;margin-top:14px;">Generate Invoice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Patient -->
+      <div class="page" id="page-addpatient">
+        <div class="card" style="max-width:700px;">
+          <div class="card-header"><div class="card-title">Register New Patient</div></div>
+          <div class="patient-form">
+            <div class="form-group"><label>First Name</label><input type="text" placeholder="e.g. Riya"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" placeholder="e.g. Sharma"></div>
+            <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+            <div class="form-group"><label>Gender</label><select><option>Female</option><option>Male</option><option>Other</option></select></div>
+            <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 98765 43210"></div>
+            <div class="form-group"><label>Blood Group</label><select><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="form-group"><label>Assign Doctor</label><select><option>Dr. Rajesh Mehta</option><option>Dr. Priya Singh</option><option>Dr. Sunita Rao</option><option>Dr. Aamir Khan</option></select></div>
+            <div class="form-group"><label>Ward / Department</label><select><option>General</option><option>Cardiology</option><option>Orthopaedics</option><option>Neurology</option><option>Maternity</option><option>ICU</option></select></div>
+            <div class="form-group full"><label>Address</label><input type="text" placeholder="Full address"></div>
+            <div class="form-group full"><label>Chief Complaint / Notes</label><textarea placeholder="Describe symptoms or reason for admission..."></textarea></div>
+            <div class="form-group full" style="display:flex;gap:10px;">
+              <button class="btn-primary" onclick="alert('Patient registered successfully!')">Register Patient</button>
+              <button class="btn-sm" style="padding:8px 16px;">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {dashboard:'Dashboard',patients:'Patients',appointments:'Appointments',doctors:'Doctors',inventory:'Inventory',billing:'Billing',addpatient:'Register New Patient'};
+  document.getElementById('page-title').textContent = titles[id] || id;
+}
+</script>
